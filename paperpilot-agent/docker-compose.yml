@@ -1,0 +1,33 @@
+version: "3.9"
+
+services:
+  api:
+    build: .
+    container_name: paperpilot-api
+    ports:
+      - "8000:8000"
+    environment:
+      PAPERPILOT_DATA_DIR: /app/data
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./:/app
+    depends_on:
+      - redis
+
+  worker:
+    build: .
+    container_name: paperpilot-worker
+    command: celery -A worker.celery_app.celery_app worker --loglevel=info
+    environment:
+      PAPERPILOT_DATA_DIR: /app/data
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./:/app
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: paperpilot-redis
+    ports:
+      - "6379:6379"
